@@ -7,16 +7,10 @@ local function setupFonts()
     local fontName = fontNameCvar:GetString()
     local fontSize = fontSizeCvar:GetInt()
     local fontWeight = fontWeightCvar:GetInt()
-    surface.CreateFont( "LuapadEditor", {
+    surface.CreateFont( "LuapadEditorFont", {
         font = fontName,
         size = fontSize,
         weight = fontWeight
-    } )
-
-    surface.CreateFont( "LuapadEditor_Bold", {
-        font = fontName,
-        size = fontSize,
-        weight = fontWeight * 2
     } )
 end
 
@@ -109,7 +103,7 @@ function PANEL:Init()
     setTheme( editorTheme:GetString() )
 
     self:SetCursor( "beam" )
-    surface.SetFont( "LuapadEditor" )
+    surface.SetFont( "LuapadEditorFont" )
     self.FontWidth, self.FontHeight = surface.GetTextSize( " " )
 
     self.Rows = { "" }
@@ -129,7 +123,7 @@ function PANEL:Init()
     self.ScrollBar = vgui.Create( "DVScrollBar", self )
     self.ScrollBar:SetUp( 1, 1 )
     self.TextEntry = vgui.Create( "TextEntry", self )
-    self.TextEntry:SetFontInternal( "LuapadEditor" )
+    self.TextEntry:SetFontInternal( "LuapadEditorFont" )
     self.TextEntry:SetMultiline( true )
     self.TextEntry:SetAllowNonAsciiCharacters( true )
     self.TextEntry:SetSize( 0, 0 )
@@ -468,7 +462,7 @@ function PANEL:PaintLine( row )
         end
     end
 
-    draw_SimpleText( tostring( row ), "LuapadEditor", width * lineNumberWidth, ( row - self.Scroll[1] ) * height, lineNumbersColor, TEXT_ALIGN_RIGHT )
+    draw_SimpleText( tostring( row ), "LuapadEditorFont", width * lineNumberWidth, ( row - self.Scroll[1] ) * height, lineNumbersColor, TEXT_ALIGN_RIGHT )
     local offset = -self.Scroll[2] + 1
 
     for _, cell in ipairs( self.PaintRows[row] ) do
@@ -477,20 +471,12 @@ function PANEL:PaintLine( row )
                 local line = string_sub( cell[1], -offset + 1 )
                 offset = #line
 
-                if cell[2][2] then
-                    draw_SimpleText( line, "LuapadEditorBold", width * lineNumberWidth + 6, ( row - self.Scroll[1] ) * height, cell[2][1] or cell[2] )
-                else
-                    draw_SimpleText( line, "LuapadEditor", width * lineNumberWidth + 6, ( row - self.Scroll[1] ) * height, cell[2][1] or cell[2] )
-                end
+                draw_SimpleText( line, "LuapadEditorFont", width * lineNumberWidth + 6, ( row - self.Scroll[1] ) * height, cell[2] )
             else
                 offset = offset + #cell[1]
             end
         else
-            if cell[2][2] then
-                draw_SimpleText( cell[1], "LuapadEditorBold", offset * width + width * lineNumberWidth + 6, ( row - self.Scroll[1] ) * height, cell[2][1] or cell[2] )
-            else
-                draw_SimpleText( cell[1], "LuapadEditor", offset * width + width * lineNumberWidth + 6, ( row - self.Scroll[1] ) * height, cell[2][1] or cell[2] )
-            end
+            draw_SimpleText( cell[1], "LuapadEditorFont", offset * width + width * lineNumberWidth + 6, ( row - self.Scroll[1] ) * height, cell[2] )
 
             offset = offset + #cell[1]
         end
